@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>HallSalesHub</title>
+<link rel="stylesheet" href="leaflet.css">
+<link rel="stylesheet" href="app.css">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0E335D">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="HallSalesHub">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+</head>
+<body>
+
+<!-- Lock screen (light gate — see README) -->
+<div id="lock">
+  <div class="lockcard">
+    <img src="icons/hhs-mark.png" alt="Hall Home Solutions" class="lockmark">
+    <h1>HallSalesHub</h1>
+    <div id="lockmsg" class="lockmsg">Enter passcode</div>
+    <input id="lockin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="Passcode">
+    <input id="lockin2" type="password" inputmode="numeric" autocomplete="new-password" placeholder="Repeat passcode" style="display:none">
+    <button id="lockbtn" class="btn primary wide">Unlock</button>
+    <button id="lockskip" class="btn link" style="display:none">Skip for now (not recommended)</button>
+    <div id="lockerr" class="err"></div>
+    <div class="lockfine">Light lock for this device only. It keeps casual eyes out; it is not real security.</div>
+  </div>
+</div>
+
+<div id="app" hidden>
+<div id="toolbar">
+  <button id="tpanel" class="round" title="Show / hide panel" aria-label="Show or hide panel">☰</button>
+  <input type="text" id="search" placeholder="Search address or owner…" aria-label="Search address">
+  <button id="tlocate" class="round" title="Show my location" aria-label="My location">📍</button>
+  <button id="troute" class="round" title="Plan route through filtered pins" aria-label="Plan route">🧭</button>
+  <button id="tsettings" class="round" title="Settings" aria-label="Settings">⚙</button>
+  <a id="tweek" class="round" href="manager.html" title="Week synopsis" aria-label="Week synopsis">Week</a>
+</div>
+
+<div id="banner" hidden></div>
+
+<div id="panel">
+  <div class="phead">
+    <img src="icons/hhs-mark.png" alt="Hall Home Solutions" class="pmark">
+    <div><h1>HallSalesHub <span class="ver">v1.1</span></h1>
+    <div class="sub">Cook · DuPage · Will · storm-hit leads</div></div>
+  </div>
+  <div id="diag"></div>
+  <div id="loadbar" hidden><div id="loadfill"></div><span id="loadtxt"></span></div>
+
+  <select id="zipfilter" aria-label="ZIP filter"><option value="">All ZIP codes (uses Areas below)</option></select>
+  <select id="statfilter" aria-label="Status filter">
+    <option value="">All statuses</option>
+    <option value="new">New (never knocked)</option>
+    <option value="no-answer">No Answer</option>
+    <option value="follow-up">Follow-Up</option>
+    <option value="appointment">Appointment Set</option>
+    <option value="sold">Sold</option>
+    <option value="not-interested">Not Interested</option>
+    <option value="dnk">Do Not Knock</option>
+  </select>
+  <div id="showing" class="sub"></div>
+
+  <div class="sect first"><b>Areas</b> <span class="hint">(max 3 at a time, loads on tap)</span>
+    <div id="arealist" class="scrolly"></div></div>
+
+  <div class="sect"><b>Today</b>
+    <div id="goalbox"></div>
+    <div class="stats" id="analytics"></div>
+    <a class="btn primary wide" href="manager.html">Week synopsis</a></div>
+
+  <div class="sect"><b>Callbacks</b> <span class="hint">(follow-up dates)</span>
+    <div id="callbacks" class="scrolly small">No follow-ups yet.</div></div>
+
+  <div class="sect"><b>Status counts</b>
+    <div class="stats" id="stats"></div>
+    <div class="legend" id="legend"></div></div>
+
+  <div class="sect"><b>Territories</b>
+    <div id="terrlist" class="small"></div>
+    <button id="drawbtn" class="btn primary wide">Draw Territory</button></div>
+
+  <div class="sect"><b>Route</b>
+    <div id="routelist" class="scrolly small">No route yet. Filter pins, then tap 🧭.</div></div>
+
+  <div class="sect"><b>Storm months</b>
+    <div class="row2"><button id="mall" class="btn">All</button><button id="mnone" class="btn">None</button></div>
+    <div id="monthlist" class="scrolly small"></div></div>
+
+  <div class="sect"><b>Backup</b>
+    <div class="row2"><button id="bexpjson" class="btn primary">Export JSON</button><button id="bexpcsv" class="btn">Export CSV</button></div>
+    <div class="row2"><button id="bimp" class="btn">Import backup</button><button id="block" class="btn">Lock now</button></div>
+    <input type="file" id="impfile" accept=".json,.csv,application/json,text/csv" hidden>
+    <div id="backupinfo" class="sub"></div></div>
+
+  <div class="sub">Tap a pin to log the knock. Everything saves on this device. Back up often.</div>
+</div>
+<div id="map"></div>
+</div>
+
+<!-- Settings -->
+<div id="settings" class="modal" hidden>
+  <div class="mcard">
+    <div class="mhead"><b>Settings</b><button class="x" data-close="settings" aria-label="Close">✕</button></div>
+    <div class="mbody">
+      <h3>Instant estimate</h3>
+      <label>Your cut (% of net)<input id="s_cut" type="number" min="0" max="100" step="1"></label>
+      <label>Overhead / fees (% of price)<input id="s_ovh" type="number" min="0" max="100" step="0.5"></label>
+      <label>Default retail $/sq<input id="s_ret" type="number" min="0" step="1" placeholder="you set this"></label>
+      <label>Default material $/sq<input id="s_mat" type="number" min="0" step="1" placeholder="you set this"></label>
+      <label>Default labor $/sq<input id="s_lab" type="number" min="0" step="1" placeholder="you set this"></label>
+      <div class="fine">Net = price − overhead − material − labor. Your cut = net × your %. "Your cut" never prints on a proposal.</div>
+
+      <h3>Proposals (required to print)</h3>
+      <label>Company name on proposals<input id="s_company" type="text"></label>
+      <label>Roofing license name (exactly as on the license)<input id="s_licname" type="text" placeholder="e.g. name shown on your IL roofing license"></label>
+      <label>Roofing license number<input id="s_licnum" type="text" placeholder="enter your real license number"></label>
+      <label>Estimate valid for (days)<input id="s_valid" type="number" min="1" step="1"></label>
+      <label>Default scope of work (one item per line)<textarea id="s_scope" rows="5"></textarea></label>
+      <label>Extra terms printed on every proposal (optional)<textarea id="s_terms" rows="3" placeholder="Have your attorney approve any terms you add."></textarea></label>
+      <div class="fine">Proposals will not print until license name and number are filled in. Phone on proposals: 872-216-2246.</div>
+
+      <h3>Door knocking</h3>
+      <label>Daily knock goal (doors)<input id="s_goal" type="number" min="1" step="1"></label>
+
+      <h3>Routing</h3>
+      <label>Routing server URL (OSRM)<input id="s_route" type="url"></label>
+      <label>Max stops per route<input id="s_maxstops" type="number" min="2" max="500" step="1"></label>
+      <label>Stops per routing request (chunk size)<input id="s_chunk" type="number" min="2" max="100" step="1"></label>
+      <div class="fine">Long routes are split into chunks. If the server can't be reached, the app draws straight lines instead.</div>
+
+      <h3>Security &amp; backup</h3>
+      <label>Auto-lock after inactive (minutes, 0 = never)<input id="s_autolock" type="number" min="0" step="1"></label>
+      <label>Backup reminder every (days)<input id="s_bkdays" type="number" min="1" step="1"></label>
+      <div class="row2"><button id="s_chpass" class="btn">Change passcode</button><button id="s_showhash" class="btn">Show hash for config.js</button></div>
+      <div id="s_hashout" class="fine mono"></div>
+    </div>
+    <div class="mfoot"><button id="s_save" class="btn primary">Save settings</button></div>
+  </div>
+</div>
+
+<!-- Proposal / printable estimate -->
+<div id="proposal" class="modal" hidden>
+  <div class="mcard wide">
+    <div class="mhead noprint"><b>Proposal / estimate</b><button class="x" data-close="proposal" aria-label="Close">✕</button></div>
+    <div class="mbody">
+      <div class="noprint fine" id="p_help">Edit anything below, then tap <b>Print / Save PDF</b>. On a phone choose "Save as PDF" in the print screen.</div>
+      <div id="nolic" class="nolic">
+        <b>Can't print this proposal yet.</b><br>
+        Your roofing license name and number must be on every proposal. Add them in ⚙ Settings → Proposals.
+      </div>
+      <div id="doc" class="doc">
+        <div class="dhead">
+          <div class="dlogo"><img src="icons/hhs-logo-no-tagline.webp" alt="Hall Home Solutions"></div>
+          <div class="dco">
+            <div class="dconame" id="p_company"></div>
+            <div class="dphone">872-216-2246</div>
+            <div class="dlic">Roofing license: <span id="p_licname"></span> · No. <span id="p_licnum"></span></div>
+          </div>
+        </div>
+        <div class="dtitle">Roofing Estimate &amp; Proposal</div>
+        <div class="dmeta"><span>Date: <b id="p_date"></b></span><span>Estimate #: <b id="p_no"></b></span><span>Valid: <b id="p_validtxt"></b></span></div>
+        <div class="dgrid">
+          <div><div class="dlab">Prepared for</div><input id="p_cust" class="dedit" placeholder="Homeowner name"></div>
+          <div><div class="dlab">Property</div><div id="p_addr"></div></div>
+        </div>
+        <div class="dlab">Scope of work</div>
+        <div id="p_scope" class="dedit dscope" contenteditable="true"></div>
+        <div class="dlab">Price</div>
+        <table class="dtable">
+          <thead><tr><th>Item</th><th>Qty</th><th>Rate</th><th>Amount</th></tr></thead>
+          <tbody>
+            <tr><td><input id="p_l1" class="dedit" value="Roof replacement (per square)"></td><td><input id="p_sq" class="dedit num" type="number" step="0.5"></td><td><input id="p_rate" class="dedit num" type="number" step="1"></td><td class="amt" id="p_a1"></td></tr>
+            <tr><td><input id="p_l2" class="dedit" placeholder="Optional item"></td><td></td><td></td><td><input id="p_a2" class="dedit num" type="number" step="1" placeholder="0"></td></tr>
+            <tr><td><input id="p_l3" class="dedit" placeholder="Optional item"></td><td></td><td></td><td><input id="p_a3" class="dedit num" type="number" step="1" placeholder="0"></td></tr>
+          </tbody>
+          <tfoot><tr><td colspan="3">Total</td><td class="amt" id="p_total"></td></tr></tfoot>
+        </table>
+        <div class="dlab">Terms</div>
+        <div id="p_terms" class="dterms"></div>
+        <div class="dsign">
+          <div><div class="sline"></div>Homeowner signature &amp; date</div>
+          <div><div class="sline"></div><span id="p_repco"></span> representative &amp; date</div>
+        </div>
+        <div class="dfoot"><span id="p_footco"></span> · Roofing license <span id="p_footlic"></span> · 872-216-2246</div>
+      </div>
+    </div>
+    <div class="mfoot noprint"><button id="p_print" class="btn primary">Print / Save PDF</button><button class="btn" data-close="proposal">Close</button></div>
+  </div>
+</div>
+
+<div id="printblock" class="printonly">To print, open a door and tap "Proposal". The map itself isn't printable.</div>
+
+<script>
+window.__diag = function (msg, isErr) {
+  var d = document.getElementById('diag'); if (!d) return;
+  d.style.display = 'block';
+  var line = document.createElement('div');
+  line.textContent = (isErr ? '✖ ' : '✓ ') + msg;
+  if (isErr) { line.className = 'derr'; d.classList.add('haserr'); }
+  d.appendChild(line);
+  while (d.childNodes.length > 8) d.removeChild(d.firstChild);
+};
+window.__errors = [];
+window.onerror = function (m) { window.__errors.push(String(m)); window.__diag('Error: ' + m, true); };
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+}
+</script>
+<script src="config.js"></script>
+<script src="leaflet.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
