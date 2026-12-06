@@ -1,0 +1,11 @@
+# Week synopsis is recomputed in the browser. Do not cache the page or its scripts.
+/manager.html
+  Cache-Control: no-store
+/manager.js
+  Cache-Control: no-store
+/manager.css
+  Cache-Control: no-store
+/kpi.js
+  Cache-Control: no-store
+/gate.js
+  Cache-Control: no-store

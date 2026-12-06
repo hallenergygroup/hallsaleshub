@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en" class="manager">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<title>Week synopsis · HallSalesHub</title>
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="manager.css">
+<link rel="icon" href="icons/icon-192.png">
+<meta name="theme-color" content="#0E335D">
+</head>
+<body class="manager">
+
+<div id="lock">
+  <div class="lockcard">
+    <img src="icons/hhs-mark.png" alt="Hall Home Solutions" class="lockmark">
+    <h1>HallSalesHub</h1>
+    <div id="lockmsg" class="lockmsg">Enter passcode</div>
+    <input id="lockin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="Passcode">
+    <input id="lockin2" type="password" inputmode="numeric" autocomplete="new-password" placeholder="Repeat passcode" style="display:none">
+    <button id="lockbtn" class="btn primary wide">Unlock</button>
+    <button id="lockskip" class="btn link" style="display:none">Skip for now (not recommended)</button>
+    <div id="lockerr" class="err"></div>
+    <div class="lockfine">Same passcode as the rest of Hall Sales Hub. Every manager who can unlock the hub can open this page.</div>
+  </div>
+</div>
+
+<div id="board" class="wrap" hidden>
+  <div class="top">
+    <div class="brandline">
+      <img src="icons/hhs-mark.png" alt="">
+      <div>
+        <h1>Week synopsis</h1>
+        <div class="sub" id="weeklabel"></div>
+      </div>
+    </div>
+    <div class="actions">
+      <button id="refresh" class="btn primary" type="button">Refresh</button>
+      <a class="btn" href="index.html">Back to the map</a>
+    </div>
+  </div>
+
+  <p class="blurb" id="synopsis" data-field="synopsis"></p>
+
+  <div class="kpis">
+    <div class="kpi"><b id="doors-week" data-field="doors-week">—</b><span>Doors knocked this week</span></div>
+    <div class="kpi"><b id="doors-today" data-field="doors-today">—</b><span id="goal-line" data-field="goal">Doors today</span></div>
+    <div class="kpi"><b id="appointments" data-field="appointments">—</b><span>Appointments</span></div>
+    <div class="kpi"><b id="sold" data-field="sold">—</b><span>Sold</span></div>
+    <div class="kpi"><b id="rate" data-field="rate">—</b><span>Appt+Sold rate</span></div>
+  </div>
+
+  <h2>Doors knocked, Monday–Sunday</h2>
+  <div class="days" id="days"></div>
+
+  <h2>Status counts</h2>
+  <div class="stats" id="statuses"></div>
+
+  <h2>Follow-ups</h2>
+  <p class="note" id="followups" data-field="followups-due"></p>
+
+  <p class="note" id="scope"></p>
+  <p class="note" id="omitted"></p>
+  <p class="note" id="computed" data-field="computed-at"></p>
+</div>
+
+<script src="config.js"></script>
+<script src="gate.js"></script>
+<script src="kpi.js"></script>
+<script src="manager.js"></script>
+</body>
+</html>
